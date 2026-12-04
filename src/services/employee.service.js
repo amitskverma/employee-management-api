@@ -1,28 +1,43 @@
+const Employee = require("../models/employee");
+
 const createEmployee = async (employeeData) => {
-  if (!employeeData.name?.trim()) {
-    throw new Error('Employee name is required');
-  }
-
-  if (!employeeData.email?.trim()) {
-    throw new Error('Employee email is required');
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(employeeData.email.trim())) {
-    throw new Error('Please provide a valid email address');
-  }
-
-  if (!employeeData.department?.trim()) {
-    throw new Error('Employee department is required');
-  }
-
-  const employee = {
-    name: employeeData.name.trim(),
-    email: employeeData.email.trim().toLowerCase(),
-    department: employeeData.department.trim()
-  };
-
-
-  return employee;
+    const employee = await Employee.create(employeeData);
+    return employee;
 };
 
-module.exports = { createEmployee };
+// Get all employees
+const getAllEmployees = async () => {
+    const employees = await Employee.find();
+    return employees;
+};
+
+const getEmployeeByID = async (id) =>{
+  console.log(id)
+  const employees = await Employee.findById(id)
+  return employees;
+}
+
+const updateById = async (id,employeeData) =>{
+  console.log(id)
+  const employees = await Employee.findByIdAndUpdate(id,employeeData,{
+    
+            new: true,
+            runValidators: true
+        
+  })
+  return employees;
+}
+
+const deleteById = async (id) =>{
+   const employees = await Employee.findByIdAndDelete(id)
+   return employees;
+}
+
+
+module.exports = {
+    createEmployee,
+    getAllEmployees,
+    getEmployeeByID,
+    updateById,
+    deleteById
+};
