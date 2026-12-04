@@ -3,47 +3,60 @@ const mongoose = require('mongoose');
 
 const createEmployee = async (req, res) => {
 
-    try{ 
+    try {
         const employee = await employeeService.createEmployee(req.body);
         res.status(201).json({
-        success: true,
-        message: 'Employee created successfully',
-        data: req.body
-    });
+            success: true,
+            message: 'Employee created successfully',
+            data: req.body
+        });
     }
-    catch (error){
-         res.status(500).json({
-      success: false,
-      message: error.message
-    });
+   catch (error) {
+    if (error.name === "ValidationError") {
+        return res.status(400).json({
+            success: false,
+            message: error.message
+        });
     }
-    
+
+    if (error.code === 11000) {
+        return res.status(409).json({
+            success: false,
+            message: "Email already exists"
+        });
+    }
+
+    return res.status(500).json({
+        success: false,
+        message: error.message
+    });
+}
+
 };
 
 
-
-const getAllEmployee = async (req ,res) => {
-     try{
-         const employees = await employeeService.getAllEmployees();
-           res.status(200).json({
+const getAllEmployee = async (req, res) => {
+    try {
+        const employees = await employeeService.getAllEmployees();
+        res.status(200).json({
             success: true,
             message: "Employees fetched successfully",
             data: employees
         });
 
-     }
-     catch(error){
-            res.status(500).json({
+    }
+    catch (error) {
+        res.status(500).json({
             success: false,
             message: error.message
         });
-     }
+    }
 };
 
 
-const getEmployeeByID = async (req,res)=>{
-    try{ 
-        const id=req.params.id;
+const getEmployeeByID = async (req, res) => {
+    try {
+        const id = req.params.id;
 
         // Validate ID before database query
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -54,7 +67,7 @@ const getEmployeeByID = async (req,res)=>{
         }
 
         const employee = await employeeService.getEmployeeByID(id);
-        if(!employee){
+        if (!employee) {
             return res.status(404).json({
                 success: false,
                 message: "Employee not found"
@@ -63,8 +76,8 @@ const getEmployeeByID = async (req,res)=>{
             success: true,
             message: "Employee fetched successfully",
             data: employee
-        }); 
-    }   catch(error){
+        });
+    } catch (error) {
 
         res.status(500).json({
             success: false,
@@ -73,20 +86,20 @@ const getEmployeeByID = async (req,res)=>{
     }
 }
 
-const updateById = async (req,res)=>{
-    try{ 
-         const id= req.params.id;
-         
-         console.log(id);
-         if (!mongoose.Types.ObjectId.isValid(id)) {
+const updateById = async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        console.log(id);
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid employee ID"
             });
         }
-         const employee = await employeeService.updateById(id,req.body);
+        const employee = await employeeService.updateById(id, req.body);
 
-        if(!employee){
+        if (!employee) {
             return res.status(404).json({
                 success: false,
                 message: "Employee not found"
@@ -95,8 +108,8 @@ const updateById = async (req,res)=>{
             success: true,
             message: "Employee fetched successfully",
             data: employee
-        }); 
-    }   catch(error){
+        });
+    } catch (error) {
 
         res.status(500).json({
             success: false,
@@ -105,8 +118,8 @@ const updateById = async (req,res)=>{
     }
 }
 
-const deleteById = async (req,res)=>{
-    try{
+const deleteById = async (req, res) => {
+    try {
         const id = req.params.id;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
@@ -114,11 +127,11 @@ const deleteById = async (req,res)=>{
                 message: "Invalid employee ID"
             });
         }
-        console.log("Following ID is delete",id)
+        console.log("Following ID is delete", id)
         // Call service to delete employee
         const employee = await employeeService.deleteById(id);
 
-        if(!employee){
+        if (!employee) {
             return res.status(404).json({
                 success: false,
                 message: "Employee not found"
@@ -127,8 +140,8 @@ const deleteById = async (req,res)=>{
             success: true,
             message: "Employee fetched successfully deleted ",
             data: employee.name
-        }); 
-    }   catch(error){
+        });
+    } catch (error) {
 
         res.status(500).json({
             success: false,
@@ -140,8 +153,8 @@ const deleteById = async (req,res)=>{
 
 
 module.exports = {
-    createEmployee , 
-    getAllEmployee ,
+    createEmployee,
+    getAllEmployee,
     getEmployeeByID,
     updateById,
     deleteById
